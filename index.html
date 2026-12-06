@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Espace Personnel</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --soft-box: #f8fafc;
+      --accent-box: #eff6ff;
+      --accent-border: #bfdbfe;
+    }
+
+    body.dark {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --soft-box: #0f172a;
+      --accent-box: #172554;
+      --accent-border: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* En-tête et navigation */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      padding: 10px 15px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    nav button.actif {
+      background: var(--primary);
+      color: white;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-theme, .btn-data {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .btn-theme:hover, .btn-data:hover {
+      border-color: var(--primary);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Formulaires et contrôles */
+    .form-box {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input, select, textarea, button.btn-action {
+      padding: 10px 12px;
+      font-size: 14.5px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    input, select { flex: 1; min-width: 155px; }
+
+    textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .form-row-full {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .upload-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .apercu-mini {
+      width: 48px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    button.btn-action {
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.btn-action:hover { background: var(--primary-hover); }
+
+    button.btn-secondaire {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button.btn-edit {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    button.btn-suppr {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Étoiles et demi-étoiles */
+    .etoiles-input {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .etoile-zero {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .etoile-demi-zone {
+      position: relative;
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .etoile-moitie {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .etoile-moitie.gauche { left: 0; }
+    .etoile-moitie.droite { right: 0; }
+
+    .etoile-visuel {
+      position: relative;
+      font-size: 22px;
+      line-height: 1;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+
+    .etoile-remplissage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      color: #f59e0b;
+      pointer-events: none;
+    }
+
+    .etoiles-affichage {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      vertical-align: middle;
+    }
+
+    /* Cartes d'affichage */
+    .carte {
+      background: var(--card);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .carte-contenu {
+      display: flex;
+      gap: 16px;
+      flex: 1;
+      align-items: flex-start;
+    }
+
+    .couverture-img {
+      width: 82px;
+      height: 116px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .carte-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 15px;
+      font-size: 0.8em;
+      font-weight: 600;
+      display: inline-block;
+      margin-right: 4px;
+      margin-top: 5px;
+    }
+
+    .badge.genre { background: #e0e7ff; color: #3730a3; }
+    .badge.mot-cle { background: #f3e8ff; color: #6b21a8; }
+    .badge.lecture-lu { background: #dcfce7; color: #166534; }
+    .badge.lecture-cours { background: #fef9c3; color: #854d0e; }
+    .badge.lecture-non { background: #e2e8f0; color: #334155; }
+    .badge.statut-perso { background: #ffe4e6; color: #9f1239; }
+    .badge.lieu { font-weight: 700; border: 1px solid rgba(0, 0, 0, 0.08); }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.partiel { background: #fef9c3; color: #854d0e; }
+
+    .sous-texte { color: var(--muted); font-size: 0.88em; margin-top: 4px; }
+
+    .encadre-texte {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--soft-box);
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+      font-size: 0.88em;
+      line-height: 1.45;
+    }
+
+    .commentaire-box {
+      margin-top: 6px;
+      padding: 8px 12px;
+      background: var(--soft-box);
+      border-left: 3px solid #f59e0b;
+      border-radius: 4px;
+      font-size: 0.88em;
+      line-height: 1.45;
+    }
+
+    a.lien-ressource {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    a.lien-ressource:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <nav>
+      <button class="actif" onclick="changerOnglet('bibliotheque', this)">📚 Bibliothèque</button>
+      <button onclick="changerOnglet('recettes', this)">🍳 Recettes</button>
+      <button onclick="changerOnglet('achats', this)">🛒 Mes Achats</button>
+      <button onclick="changerOnglet('ressources', this)">🔗 Mes Ressources</button>
+    </nav>
+    <div class="topbar-actions">
+      <button class="btn-data" onclick="exporterDonnees()" title="Télécharger une sauvegarde de vos données">⬇️ Exporter</button>
+      <button class="btn-data" onclick="document.getElementById('fichier-import').click()" title="Charger un fichier de sauvegarde">⬆️ Importer</button>
+      <input type="file" id="fichier-import" accept=".json,application/json" style="display:none;" onchange="importerDonnees(event)">
+      <button class="btn-theme" id="btn-theme" onclick="basculerTheme()">🌙 Mode sombre</button>
+    </div>
+  </div>
+
+  <!-- ================= ONGLET 1 : BIBLIOTHÈQUE ================= -->
+  <div id="bibliotheque" class="section active">
+    <div class="form-box" id="formulaire-livre">
+      <input type="text" id="livre-titre" placeholder="Titre du livre *">
+      <input type="text" id="livre-auteur" placeholder="Auteur">
+      <input type="text" id="livre-genres" placeholder="Genre(s)">
+      <input type="text" id="livre-lieu" placeholder="Emplacement">
+      <input type="number" id="livre-annee" placeholder="Année de parution" style="max-width: 170px;">
+      <input type="text" id="livre-editeur" placeholder="Maison d'édition">
+      <input type="text" id="livre-isbn" placeholder="ISBN">
+      <input type="text" id="livre-mots-cles" placeholder="Mots-clés">
+
+      <select id="livre-lecture" onchange="afficherChampStatut()">
+        <option value="Pas encore lu">📖 Pas encore lu</option>
+        <option value="En lecture">⏳ En lecture</option>
+        <option value="Lu">✅ Lu</option>
+      </select>
+
+      <select id="livre-statut" onchange="afficherChampStatut()">
+        <option value="Dans ma bibliothèque">🏠 Dans ma bibliothèque</option>
+        <option value="En prêt à">🤝 En prêt à...</option>
+        <option value="Emprunté à">📥 Emprunté à...</option>
+      </select>
+
+      <input type="text" id="livre-statut-personne" placeholder="Nom de la personne..." style="display:none;">
+
+      <textarea id="livre-resume" placeholder="Résumé..."></textarea>
+
+      <div class="form-row-full">
+        <div class="upload-group">
+          <span>📷 Photo de couverture :</span>
+          <input type="file" id="livre-couverture" accept="image/*" capture="environment" onchange="preparerCouverture(event)" style="min-width: auto;">
+          <img id="apercu-couverture" class="apercu-mini" style="display:none;" alt="Aperçu couverture">
+          <button type="button" id="btn-retirer-couverture" class="btn-secondaire" style="display:none;" onclick="effacerCouverture()">Retirer photo</button>
+        </div>
+      </div>
+
+      <div class="form-row-full">
+        <span>⭐ Note :</span>
+        <div class="etoiles-input" id="selecteur-etoiles"></div>
+      </div>
+
+      <textarea id="livre-commentaire" placeholder="Votre commentaire personnel sur ce livre..."></textarea>
+
+      <div class="form-row-full">
+        <button type="button" class="btn-action" id="btn-submit-livre" onclick="enregistrerLivre()">+ Ajouter en haut</button>
+        <button type="button" class="btn-secondaire" id="btn-annuler-livre" style="display:none;" onclick="reinitialiserFormulaireLivre()">Annuler la modification</button>
+      </div>
+    </div>
+
+    <div class="form-box">
+      <input type="text" id="recherche-livre" placeholder="🔍 Rechercher (titre, auteur, genre, mot-clé, emplacement, éditeur, année, ISBN, résumé, commentaire)..." oninput="afficherLivres()">
+      <select id="filtre-lecture" onchange="afficherLivres()" style="max-width: 185px;">
+        <option value="">Tous états de lecture</option>
+        <option value="Pas encore lu">Pas encore lu</option>
+        <option value="En lecture">En lecture</option>
+        <option value="Lu">Lu</option>
+      </select>
+      <select id="tri-livres" onchange="afficherLivres()" style="max-width: 215px;">
+        <option value="recent">Tri : Derniers ajoutés</option>
+        <option value="titre-asc">Titre (A → Z)</option>
+        <option value="titre-desc">Titre (Z → A)</option>
+        <option value="auteur-asc">Auteur (A → Z)</option>
+        <option value="annee-desc">Année (Plus récent)</option>
+        <option value="annee-asc">Année (Plus ancien)</option>
+        <option value="note-desc">Note (5 ★ → 0 ★)</option>
+      </select>
+    </div>
+
+    <div id="liste-livres"></div>
+  </div>
+
+  <!-- ================= ONGLET 2 : RECETTES ================= -->
+  <div id="recettes" class="section">
+    <div class="form-box">
+      <input type="text" id="recette-nom" placeholder="Nom de la recette (ex: Pâtes carbonara)">
+      <input type="text" id="recette-ingredients" placeholder="Ingrédients séparés par des virgules (ex: pâtes, oeufs, lardons)">
+      <button class="btn-action" onclick="ajouterRecette()">+ Enregistrer la recette</button>
+    </div>
+
+    <div class="form-box" style="background: var(--accent-box); border-color: var(--accent-border);">
+      <input type="text" id="frigo-ingredients" placeholder="🥕 Ingrédients que j'ai chez moi (ex: oeufs, farine, lait)..." oninput="afficherRecettes()">
+    </div>
+
+    <div id="liste-recettes"></div>
+  </div>
+
+  <!-- ================= ONGLET 3 : ACHATS ================= -->
+  <div id="achats" class="section">
+    <div class="form-box">
+      <input type="text" id="achat-article" placeholder="Article acheté">
+      <input type="text" id="achat-categorie" placeholder="Catégorie (Alimentation, Maison, Livre...)">
+      <input type="number" id="achat-prix" placeholder="Prix (€)" step="0.01">
+      <input type="date" id="achat-date">
+      <button class="btn-action" onclick="ajouterAchat()">+ Noter l'achat</button>
+    </div>
+
+    <div id="total-achats" style="font-weight: bold; margin-bottom: 15px;"></div>
+    <div id="liste-achats"></div>
+  </div>
+
+  <!-- ================= ONGLET 4 : MES RESSOURCES ================= -->
+  <div id="ressources" class="section">
+    <div class="form-box">
+      <input type="text" id="ressource-titre" placeholder="Titre (ex: Article sur l'histoire du roman)">
+      <input type="text" id="ressource-lien" placeholder="Lien internet (https://...) ou référence">
+      <input type="text" id="ressource-categorie" placeholder="Catégorie (Site web, Documentaire, Outil...)">
+      <textarea id="ressource-note" placeholder="Note / résumé de ce qu'il faut retenir..."></textarea>
+      <button class="btn-action" onclick="ajouterRessource()">+ Ajouter la ressource</button>
+    </div>
+
+    <div class="form-box">
+      <input type="text" id="recherche-ressource" placeholder="🔍 Rechercher une ressource, un lien ou une note..." oninput="afficherRessources()">
+    </div>
+
+    <div id="liste-ressources"></div>
+  </div>
+
+  <script>
+    // --- THÈME SOMBRE / CLAIR ---
+    function appliquerThemeInitial() {
+      const theme = localStorage.getItem('theme_site') || 'light';
+      if (theme === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('btn-theme').textContent = '☀️ Mode clair';
+      } else {
+        document.body.classList.remove('dark');
+        document.getElementById('btn-theme').textContent = '🌙 Mode sombre';
+      }
+    }
+
+    function basculerTheme() {
+      document.body.classList.toggle('dark');
+      const estSombre = document.body.classList.contains('dark');
+      localStorage.setItem('theme_site', estSombre ? 'dark' : 'light');
+      document.getElementById('btn-theme').textContent = estSombre ? '☀️ Mode clair' : '🌙 Mode sombre';
+    }
+
+    // --- NAVIGATION PAR ONGLETS ---
+    function changerOnglet(id, bouton) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('actif'));
+      document.getElementById(id).classList.add('active');
+      bouton.classList.add('actif');
+    }
+
+    // --- DONNÉES ---
+    let livres = JSON.parse(localStorage.getItem('mes_livres')) || [
+      {
+        id: 1,
+        titre: "1984",
+        auteur: "George Orwell",
+        genres: ["Dystopie", "Classique"],
+        motsCles: ["surveillance", "liberté", "propagande"],
+        lieu: "Bureau • Rayon 1",
+        annee: "1949",
+        editeur: "Gallimard",
+        isbn: "978-2070368228",
+        lecture: "Lu",
+        statut: "Dans ma bibliothèque",
+        statutPersonne: "",
+        resume: "Dans une société totalitaire surveillée en permanence, Winston Smith tente de préserver une part de liberté et de vérité.",
+        note: 5,
+        commentaire: "Toujours aussi glaçant et actuel.",
+        couverture: ""
+      },
+      {
+        id: 2,
+        titre: "Dune",
+        auteur: "Frank Herbert",
+        genres: ["Science-fiction", "Aventure"],
+        motsCles: ["désert", "écologie", "pouvoir"],
+        lieu: "Salon • Étagère haute",
+        annee: "1965",
+        editeur: "Robert Laffont",
+        isbn: "978-2221252976",
+        lecture: "En lecture",
+        statut: "En prêt à",
+        statutPersonne: "Camille",
+        resume: "Sur la planète désertique Arrakis, le jeune Paul Atréides voit son destin basculer au cœur d'intrigues politiques et écologiques.",
+        note: 4.5,
+        commentaire: "Univers gigantesque, début dense puis passionnant.",
+        couverture: ""
+      }
+    ];
+
+    let recettes = JSON.parse(localStorage.getItem('mes_recettes')) || [
+      { nom: "Omelette nature", ingredients: ["oeufs", "beurre", "sel"] },
+      { nom: "Crêpes simples", ingredients: ["farine", "oeufs", "lait", "sucre"] },
+      { nom: "Pâtes à la tomate", ingredients: ["pates", "sauce tomate", "ail", "huile d'olive"] }
+    ];
+
+    let achats = JSON.parse(localStorage.getItem('mes_achats')) || [
+      { article: "Café en grains", categorie: "Alimentation", prix: 12.50, date: "2026-12-01" }
+    ];
+
+    let ressources = JSON.parse(localStorage.getItem('mes_ressources')) || [
+      {
+        titre: "MDN Web Docs (référence web)",
+        lien: "https://developer.mozilla.org/fr/",
+        categorie: "Outil",
+        note: "Documentation claire pour HTML, CSS et JavaScript."
+      }
+    ];
+
+    function sauvegarder() {
+      try {
+        localStorage.setItem('mes_livres', JSON.stringify(livres));
+        localStorage.setItem('mes_recettes', JSON.stringify(recettes));
+        localStorage.setItem('mes_achats', JSON.stringify(achats));
+        localStorage.setItem('mes_ressources', JSON.stringify(ressources));
+      } catch (e) {
+        alert("Stockage plein : essayez de retirer ou réduire la taille d'une photo de couverture.");
+      }
+    }
+
+    // --- EXPORT / IMPORT SAUVEGARDE JSON ---
+    function exporterDonnees() {
+      const payload = {
+        dateExport: new Date().toISOString(),
+        theme: localStorage.getItem('theme_site') || 'light',
+        livres,
+        recettes,
+        achats,
+        ressources
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const lien = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      lien.href = url;
+      lien.download = `mon-espace-personnel-${dateStr}.json`;
+      lien.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importerDonnees(event) {
+      const fichier = event.target.files[0];
+      if (!fichier) return;
+
+      const lecteur = new FileReader();
+      lecteur.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.livres) || !Array.isArray(data.recettes) || !Array.isArray(data.achats) || !Array.isArray(data.ressources)) {
+            alert("Ce fichier de sauvegarde ne correspond pas au format attendu.");
+            return;
+          }
+          if (!confirm("Remplacer vos données actuelles par celles du fichier importé ?")) {
+            return;
+          }
+          livres = data.livres;
+          recettes = data.recettes;
+          achats = data.achats;
+          ressources = data.ressources;
+          if (data.theme === 'dark' || data.theme === 'light') {
+            localStorage.setItem('theme_site', data.theme);
+            appliquerThemeInitial();
+          }
+          sauvegarder();
+          reinitialiserFormulaireLivre();
+          afficherLivres();
+          afficherRecettes();
+          afficherAchats();
+          afficherRessources();
+          alert("Données importées avec succès !");
+        } catch (err) {
+          alert("Impossible de lire ce fichier JSON.");
+        }
+      };
+      lecteur.readAsText(fichier);
+      event.target.value = '';
+    }
+
+    // --- ÉTOILES & DEMI-ÉTOILES ---
+    let noteCourante = 0;
+    let indexLivreEnEdition = null;
+    let couvertureCourante = "";
+
+    function arrondirDemiEtoile(val) {
+      const n = Number(val) || 0;
+      return Math.max(0, Math.min(5, Math.round(n * 2) / 2));
+    }
+
+    function pourcentageRemplissageEtoile(note, positionEtoile) {
+      const diff = note - (positionEtoile - 1);
+      if (diff >= 1) return 100;
+      if (diff >= 0.5) return 50;
+      return 0;
+    }
+
+    function rendreSelecteurEtoiles() {
+      const conteneur = document.getElementById('selecteur-etoiles');
+      let html = `<button type="button" class="etoile-zero" title="Aucune note" onclick="definirNote(0)">0★</button>`;
+
+      for (let i = 1; i <= 5; i++) {
+        const pct = pourcentageRemplissageEtoile(noteCourante, i);
+        const demiVal = i - 0.5;
+        const pleineVal = i;
+        html += `
+          <div class="etoile-demi-zone">
+            <button type="button" class="etoile-moitie gauche" title="${demiVal} / 5" onclick="definirNote(${demiVal})"></button>
+            <button type="button" class="etoile-moitie droite" title="${pleineVal} / 5" onclick="definirNote(${pleineVal})"></button>
+            <span class="etoile-visuel">★<span class="etoile-remplissage" style="width:${pct}%;">★</span></span>
+          </div>
+        `;
+      }
+
+      html += `<span class="sous-texte" style="margin-left:6px; margin-top:0;">${noteCourante > 0 ? noteCourante + ' / 5' : 'Non noté'}</span>`;
+      conteneur.innerHTML = html;
+    }
+
+    function definirNote(n) {
+      noteCourante = arrondirDemiEtoile(n);
+      rendreSelecteurEtoiles();
+    }
+
+    function formaterEtoiles(n) {
+      const note = arrondirDemiEtoile(n);
+      if (note <= 0) return '<span class="sous-texte">Non noté</span>';
+
+      let etoilesHtml = '<span class="etoiles-affichage">';
+      for (let i = 1; i <= 5; i++) {
+        const pct = pourcentageRemplissageEtoile(note, i);
+        etoilesHtml += `
+          <span class="etoile-visuel" style="font-size:16px;">★<span class="etoile-remplissage" style="width:${pct}%;">★</span></span>
+        `;
+      }
+      etoilesHtml += '</span>';
+      return `${etoilesHtml} <span class="sous-texte" style="display:inline;">(${note}/5)</span>`;
+    }
+
+    // --- MOTS VIDES IGNORÉS DANS LA RECHERCHE DU RÉSUMÉ ---
+    const MOTS_VIDES_RESUME = new Set([
+      "et", "ou", "le", "la", "les", "l", "un", "une", "des", "de", "du", "d",
+      "il", "elle", "on", "ils", "elles", "je", "tu", "nous", "vous",
+      "ce", "cet", "cette", "ces", "ca", "ça", "cela", "ci",
+      "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses",
+      "notre", "nos", "votre", "vos", "leur", "leurs",
+      "a", "à", "au", "aux", "en", "dans", "sur", "sous", "pour", "par",
+      "avec", "sans", "chez", "vers", "entre", "contre",
+      "qui", "que", "quoi", "dont", "ou", "où", "qu",
+      "ne", "pas", "plus", "ni", "se", "s", "y",
+      "est", "sont", "a", "ont", "était", "étaient", "être", "avoir"
+    ]);
+
+    function resumeRecherchePertinent(resume, requete) {
+      if (!resume || !requete) return false;
+      const motsRequete = requete
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (motsRequete.length === 0) return false;
+
+      const motsUtiles = motsRequete.filter(m => !MOTS_VIDES_RESUME.has(m));
+      if (motsUtiles.length === 0) return false;
+
+      const motsResumeFiltres = resume
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(m => m && !MOTS_VIDES_RESUME.has(m))
+        .join(' ');
+
+      return motsUtiles.every(mot => motsResumeFiltres.includes(mot));
+    }
+
+    // --- CHAMP PERSONNE POUR PRÊT / EMPRUNT ---
+    function afficherChampStatut() {
+      const statut = document.getElementById('livre-statut').value;
+      const inputPersonne = document.getElementById('livre-statut-personne');
+      if (statut === 'En prêt à' || statut === 'Emprunté à') {
+        inputPersonne.style.display = 'block';
+        inputPersonne.placeholder = statut === 'En prêt à' ? "Prêté à qui ?" : "Emprunté à qui ?";
+      } else {
+        inputPersonne.style.display = 'none';
+        inputPersonne.value = '';
+      }
+    }
+
+    // --- SCAN / PHOTO DE COUVERTURE (COMPRIMÉE) ---
+    function preparerCouverture(event) {
+      const fichier = event.target.files[0];
+      if (!fichier) return;
+
+      const lecteur = new FileReader();
+      lecteur.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxLargeur = 360;
+          const ratio = img.width > maxLargeur ? maxLargeur / img.width : 1;
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          couvertureCourante = canvas.toDataURL('image/jpeg', 0.75);
+          afficherApercuCouverture();
+        };
+        img.src = e.target.result;
+      };
+      lecteur.readAsDataURL(fichier);
+    }
+
+    function afficherApercuCouverture() {
+      const img = document.getElementById('apercu-couverture');
+      const btn = document.getElementById('btn-retirer-couverture');
+      if (couvertureCourante) {
+        img.src = couvertureCourante;
+        img.style.display = 'inline-block';
+        btn.style.display = 'inline-block';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        btn.style.display = 'none';
+      }
+    }
+
+    function effacerCouverture() {
+      couvertureCourante = "";
+      document.getElementById('livre-couverture').value = '';
+      afficherApercuCouverture();
+    }
+
+    // --- AJOUT / MODIFICATION / SUPPRESSION LIVRE ---
+    function enregistrerLivre() {
+      const titre = document.getElementById('livre-titre').value.trim();
+      if (!titre) {
+        alert("Veuillez renseigner au moins le titre du livre.");
+        return;
+      }
+
+      const auteur = document.getElementById('livre-auteur').value.trim();
+      const genres = document.getElementById('livre-genres').value.split(',').map(g => g.trim()).filter(Boolean);
+      const motsCles = document.getElementById('livre-mots-cles').value.split(',').map(m => m.trim()).filter(Boolean);
+      const lieu = document.getElementById('livre-lieu').value.trim();
+      const annee = document.getElementById('livre-annee').value.trim();
+      const editeur = document.getElementById('livre-editeur').value.trim();
+      const isbn = document.getElementById('livre-isbn').value.trim();
+      const lecture = document.getElementById('livre-lecture').value;
+      const statut = document.getElementById('livre-statut').value;
+      const statutPersonne = document.getElementById('livre-statut-personne').value.trim();
+      const resume = document.getElementById('livre-resume').value.trim();
+      const commentaire = document.getElementById('livre-commentaire').value.trim();
+
+      const donneesLivre = {
+        titre,
+        auteur,
+        genres,
+        motsCles,
+        lieu,
+        annee,
+        editeur,
+        isbn,
+        lecture,
+        statut,
+        statutPersonne,
+        resume,
+        note: arrondirDemiEtoile(noteCourante),
+        commentaire,
+        couverture: couvertureCourante
+      };
+
+      if (indexLivreEnEdition !== null) {
+        livres[indexLivreEnEdition] = { ...livres[indexLivreEnEdition], ...donneesLivre };
+      } else {
+        livres.unshift({ id: Date.now(), ...donneesLivre });
+      }
+
+      sauvegarder();
+      reinitialiserFormulaireLivre();
+      afficherLivres();
+    }
+
+    function modifierLivre(index) {
+      const l = livres[index];
+      indexLivreEnEdition = index;
+
+      document.getElementById('livre-titre').value = l.titre || '';
+      document.getElementById('livre-auteur').value = l.auteur || '';
+      document.getElementById('livre-genres').value = (l.genres || []).join(', ');
+      document.getElementById('livre-mots-cles').value = (l.motsCles || []).join(', ');
+      document.getElementById('livre-lieu').value = l.lieu || '';
+      document.getElementById('livre-annee').value = l.annee || '';
+      document.getElementById('livre-editeur').value = l.editeur || '';
+      document.getElementById('livre-isbn').value = l.isbn || '';
+      document.getElementById('livre-lecture').value = l.lecture || 'Pas encore lu';
+      document.getElementById('livre-statut').value = l.statut || 'Dans ma bibliothèque';
+      afficherChampStatut();
+      document.getElementById('livre-statut-personne').value = l.statutPersonne || '';
+      document.getElementById('livre-resume').value = l.resume || '';
+      document.getElementById('livre-commentaire').value = l.commentaire || '';
+      noteCourante = arrondirDemiEtoile(l.note);
+      rendreSelecteurEtoiles();
+      couvertureCourante = l.couverture || '';
+      afficherApercuCouverture();
+
+      document.getElementById('btn-submit-livre').textContent = '💾 Enregistrer les modifications';
+      document.getElementById('btn-annuler-livre').style.display = 'inline-block';
+      document.getElementById('formulaire-livre').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function reinitialiserFormulaireLivre() {
+      indexLivreEnEdition = null;
+      document.getElementById('livre-titre').value = '';
+      document.getElementById('livre-auteur').value = '';
+      document.getElementById('livre-genres').value = '';
+      document.getElementById('livre-mots-cles').value = '';
+      document.getElementById('livre-lieu').value = '';
+      document.getElementById('livre-annee').value = '';
+      document.getElementById('livre-editeur').value = '';
+      document.getElementById('livre-isbn').value = '';
+      document.getElementById('livre-lecture').value = 'Pas encore lu';
+      document.getElementById('livre-statut').value = 'Dans ma bibliothèque';
+      document.getElementById('livre-statut-personne').value = '';
+      afficherChampStatut();
+      document.getElementById('livre-resume').value = '';
+      document.getElementById('livre-commentaire').value = '';
+      noteCourante = 0;
+      rendreSelecteurEtoiles();
+      effacerCouverture();
+
+      document.getElementById('btn-submit-livre').textContent = '+ Ajouter en haut';
+      document.getElementById('btn-annuler-livre').style.display = 'none';
+    }
+
+    function supprimerLivre(index) {
+      livres.splice(index, 1);
+      if (indexLivreEnEdition === index) reinitialiserFormulaireLivre();
+      sauvegarder();
+      afficherLivres();
+    }
+
+    // --- COULEURS DISTINCTES PAR EMPLACEMENT ---
+    const COULEURS_FIXES_LIEUX = [
+      { bg: '#dbeafe', texte: '#1e40af' },
+      { bg: '#dcfce7', texte: '#166534' },
+      { bg: '#fce7f3', texte: '#9d174d' },
+      { bg: '#ffedd5', texte: '#9a3412' },
+      { bg: '#ede9fe', texte: '#5b21b6' },
+      { bg: '#ccfbf1', texte: '#115e59' },
+      { bg: '#fef3c7', texte: '#92400e' },
+      { bg: '#fae8ff', texte: '#86198f' },
+      { bg: '#e0f2fe', texte: '#075985' },
+      { bg: '#ecfccb', texte: '#3f6212' }
+    ];
+
+    function construireCarteCouleursLieux() {
+      const carte = new Map();
+      let indexCouleur = 0;
+      livres.forEach(l => {
+        if (!l.lieu || !l.lieu.trim()) return;
+        const cle = l.lieu.trim().toLowerCase();
+        if (!carte.has(cle)) {
+          if (indexCouleur < COULEURS_FIXES_LIEUX.length) {
+            carte.set(cle, COULEURS_FIXES_LIEUX[indexCouleur]);
+          } else {
+            const teinte = Math.round(((indexCouleur - COULEURS_FIXES_LIEUX.length) * 137.508) % 360);
+            carte.set(cle, {
+              bg: `hsl(${teinte}, 85%, 90%)`,
+              texte: `hsl(${teinte}, 70%, 28%)`
+            });
+          }
+          indexCouleur++;
+        }
+      });
+      return carte;
+    }
+
+    function badgeLecture(etat) {
+      if (etat === 'Lu') return `<span class="badge lecture-lu">✅ Lu</span>`;
+      if (etat === 'En lecture') return `<span class="badge lecture-cours">⏳ En lecture</span>`;
+      return `<span class="badge lecture-non">📖 Pas encore lu</span>`;
+    }
+
+    function badgeStatutPerso(statut, personne) {
+      const s = statut || 'Dans ma bibliothèque';
+      const detail = personne ? ` ${personne}` : '';
+      return `<span class="badge statut-perso">🏷️ ${s}${detail}</span>`;
+    }
+
+    function afficherLivres() {
+      const q = document.getElementById('recherche-livre').value.toLowerCase().trim();
+      const filtreLecture = document.getElementById('filtre-lecture').value;
+      const tri = document.getElementById('tri-livres').value;
+      const conteneur = document.getElementById('liste-livres');
+      const carteCouleurs = construireCarteCouleursLieux();
+
+      let liste = livres.map((l, i) => ({
+        ...l,
+        genres: l.genres || [],
+        motsCles: l.motsCles || [],
+        indexOriginal: i
+      }));
+
+      if (filtreLecture) {
+        liste = liste.filter(l => (l.lecture || 'Pas encore lu') === filtreLecture);
+      }
+
+      if (q) {
+        liste = liste.filter(l =>
+          (l.titre || '').toLowerCase().includes(q) ||
+          (l.auteur || '').toLowerCase().includes(q) ||
+          (l.lieu || '').toLowerCase().includes(q) ||
+          (l.annee || '').toString().toLowerCase().includes(q) ||
+          (l.editeur || '').toLowerCase().includes(q) ||
+          (l.isbn || '').toLowerCase().includes(q) ||
+          (l.commentaire || '').toLowerCase().includes(q) ||
+          (l.statut || '').toLowerCase().includes(q) ||
+          (l.statutPersonne || '').toLowerCase().includes(q) ||
+          l.genres.some(g => g.toLowerCase().includes(q)) ||
+          l.motsCles.some(m => m.toLowerCase().includes(q)) ||
+          resumeRecherchePertinent(l.resume, q)
+        );
+      }
+
+      liste.sort((a, b) => {
+        if (tri === 'titre-asc') return (a.titre || '').localeCompare(b.titre || '', 'fr');
+        if (tri === 'titre-desc') return (b.titre || '').localeCompare(a.titre || '', 'fr');
+        if (tri === 'auteur-asc') return (a.auteur || 'zzz').localeCompare(b.auteur || 'zzz', 'fr');
+        if (tri === 'annee-desc') return (parseInt(b.annee, 10) || -9999) - (parseInt(a.annee, 10) || -9999);
+        if (tri === 'annee-asc') return (parseInt(a.annee, 10) || 9999) - (parseInt(b.annee, 10) || 9999);
+        if (tri === 'note-desc') return (Number(b.note) || 0) - (Number(a.note) || 0);
+        return a.indexOriginal - b.indexOriginal;
+      });
+
+      if (liste.length === 0) {
+        conteneur.innerHTML = `<div class="carte"><span class="sous-texte">Aucun livre ne correspond à votre recherche ou filtre.</span></div>`;
+        return;
+      }
+
+      conteneur.innerHTML = liste.map(l => {
+        const cleLieu = (l.lieu || '').trim().toLowerCase();
+        const styleLieu = cleLieu && carteCouleurs.has(cleLieu)
+          ? carteCouleurs.get(cleLieu)
+          : { bg: '#f1f5f9', texte: '#475569' };
+
+        const badgesGenres = l.genres.map(g => `<span class="badge genre">${g}</span>`).join('');
+        const badgesMotsCles = l.motsCles.map(m => `<span class="badge mot-cle">#${m}</span>`).join('');
+        const infosEdition = [
+          l.annee ? `📅 ${l.annee}` : '',
+          l.editeur ? `🏢 ${l.editeur}` : '',
+          l.isbn ? `ISBN : ${l.isbn}` : ''
+        ].filter(Boolean).join(' • ');
+
+        return `
+          <div class="carte">
+            <div class="carte-contenu">
+              ${l.couverture ? `<img src="${l.couverture}" class="couverture-img" alt="Couverture de ${l.titre}">` : ''}
+              <div style="flex: 1;">
+                <strong>${l.titre}</strong> <span class="sous-texte">par ${l.auteur || 'Inconnu'}</span>
+                <div style="margin-top: 4px;">${formaterEtoiles(l.note)}</div>
+                ${infosEdition ? `<div class="sous-texte">${infosEdition}</div>` : ''}
+                <div>
+                  <span class="badge lieu" style="background-color: ${styleLieu.bg} !important; color: ${styleLieu.texte} !important;">
+                    📍 ${l.lieu || 'Non classé'}
+                  </span>
+                  ${badgeLecture(l.lecture)}
+                  ${badgeStatutPerso(l.statut, l.statutPersonne)}
+                </div>
+                ${(badgesGenres || badgesMotsCles) ? `<div>${badgesGenres}${badgesMotsCles}</div>` : ''}
+                ${l.resume ? `<div class="encadre-texte"><strong>Résumé :</strong> ${l.resume}</div>` : ''}
+                ${l.commentaire ? `<div class="commentaire-box"><strong>Commentaire :</strong> ${l.commentaire}</div>` : ''}
+              </div>
+            </div>
+            <div class="carte-actions">
+              <button class="btn-edit" onclick="modifierLivre(${l.indexOriginal})">✏️ Modifier</button>
+              <button class="btn-suppr" onclick="supprimerLivre(${l.indexOriginal})">Supprimer</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- MODULE 2 : RECETTES ---
+    function ajouterRecette() {
+      const nom = document.getElementById('recette-nom').value.trim();
+      const ingBrut = document.getElementById('recette-ingredients').value;
+      if (!nom || !ingBrut) return;
+      const ingredients = ingBrut.split(',').map(i => i.trim().toLowerCase()).filter(Boolean);
+      recettes.unshift({ nom, ingredients });
+      sauvegarder();
+      document.getElementById('recette-nom').value = '';
+      document.getElementById('recette-ingredients').value = '';
+      afficherRecettes();
+    }
+
+    function supprimerRecette(index) {
+      recettes.splice(index, 1);
+      sauvegarder();
+      afficherRecettes();
+    }
+
+    function afficherRecettes() {
+      const frigo = document.getElementById('frigo-ingredients').value
+        .split(',').map(i => i.trim().toLowerCase()).filter(Boolean);
+
+      const conteneur = document.getElementById('liste-recettes');
+
+      const resultats = recettes.map((r, index) => {
+        if (frigo.length === 0) {
+          return { ...r, index, manquants: [], disponibles: r.ingredients, score: 1 };
+        }
+        const disponibles = r.ingredients.filter(ing => frigo.some(f => ing.includes(f) || f.includes(ing)));
+        const manquants = r.ingredients.filter(ing => !disponibles.includes(ing));
+        return { ...r, index, manquants, disponibles, score: disponibles.length / r.ingredients.length };
+      })
+      .filter(r => frigo.length === 0 || r.disponibles.length > 0)
+      .sort((a, b) => b.score - a.score);
+
+      conteneur.innerHTML = resultats.map(r => {
+        let statut = '';
+        if (frigo.length > 0) {
+          statut = r.manquants.length === 0
+            ? `<span class="badge ok">✅ 100 % faisable</span>`
+            : `<span class="badge partiel">Manque : ${r.manquants.join(', ')}</span>`;
+        }
+        return `
+          <div class="carte">
+            <div>
+              <strong>${r.nom}</strong> ${statut}
+              <div class="sous-texte">Ingrédients : ${r.ingredients.join(', ')}</div>
+            </div>
+            <button class="btn-suppr" onclick="supprimerRecette(${r.index})">Supprimer</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- MODULE 3 : ACHATS ---
+    function ajouterAchat() {
+      const article = document.getElementById('achat-article').value.trim();
+      const categorie = document.getElementById('achat-categorie').value.trim() || 'Autre';
+      const prix = parseFloat(document.getElementById('achat-prix').value) || 0;
+      const date = document.getElementById('achat-date').value || new Date().toISOString().split('T')[0];
+      if (!article) return;
+      achats.unshift({ article, categorie, prix, date });
+      sauvegarder();
+      document.getElementById('achat-article').value = '';
+      document.getElementById('achat-prix').value = '';
+      afficherAchats();
+    }
+
+    function supprimerAchat(index) {
+      achats.splice(index, 1);
+      sauvegarder();
+      afficherAchats();
+    }
+
+    function afficherAchats() {
+      const total = achats.reduce((somme, a) => somme + a.prix, 0);
+      document.getElementById('total-achats').textContent = `Total enregistré : ${total.toFixed(2)} €`;
+
+      document.getElementById('liste-achats').innerHTML = achats.map((a, i) => `
+        <div class="carte">
+          <div>
+            <strong>${a.article}</strong> <span class="badge">${a.categorie}</span>
+            <div class="sous-texte">📅 ${a.date}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:15px;">
+            <strong>${a.prix.toFixed(2)} €</strong>
+            <button class="btn-suppr" onclick="supprimerAchat(${i})">Supprimer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- MODULE 4 : MES RESSOURCES ---
+    function ajouterRessource() {
+      const titre = document.getElementById('ressource-titre').value.trim();
+      const lien = document.getElementById('ressource-lien').value.trim();
+      const categorie = document.getElementById('ressource-categorie').value.trim() || 'Ressource';
+      const note = document.getElementById('ressource-note').value.trim();
+      if (!titre && !lien) return;
+
+      ressources.unshift({ titre: titre || lien, lien, categorie, note });
+      sauvegarder();
+      document.getElementById('ressource-titre').value = '';
+      document.getElementById('ressource-lien').value = '';
+      document.getElementById('ressource-categorie').value = '';
+      document.getElementById('ressource-note').value = '';
+      afficherRessources();
+    }
+
+    function supprimerRessource(index) {
+      ressources.splice(index, 1);
+      sauvegarder();
+      afficherRessources();
+    }
+
+    function afficherRessources() {
+      const q = document.getElementById('recherche-ressource').value.toLowerCase().trim();
+      const conteneur = document.getElementById('liste-ressources');
+
+      const liste = ressources
+        .map((r, i) => ({ ...r, index: i }))
+        .filter(r =>
+          !q ||
+          (r.titre || '').toLowerCase().includes(q) ||
+          (r.lien || '').toLowerCase().includes(q) ||
+          (r.categorie || '').toLowerCase().includes(q) ||
+          (r.note || '').toLowerCase().includes(q)
+        );
+
+      conteneur.innerHTML = liste.map(r => {
+        const estUrl = /^https?:\/\//i.test(r.lien || '');
+        const lienHtml = r.lien
+          ? (estUrl
+              ? `<div class="sous-texte">🔗 <a class="lien-ressource" href="${r.lien}" target="_blank" rel="noopener noreferrer">${r.lien}</a></div>`
+              : `<div class="sous-texte">🔗 ${r.lien}</div>`)
+          : '';
+
+        return `
+          <div class="carte">
+            <div style="flex: 1;">
+              <strong>${r.titre}</strong> <span class="badge">${r.categorie || 'Ressource'}</span>
+              ${lienHtml}
+              ${r.note ? `<div class="encadre-texte">${r.note}</div>` : ''}
+            </div>
+            <button class="btn-suppr" onclick="supprimerRessource(${r.index})">Supprimer</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialisation au chargement
+    appliquerThemeInitial();
+    rendreSelecteurEtoiles();
+    afficherLivres();
+    afficherRecettes();
+    afficherAchats();
+    afficherRessources();
+  </script>
+
+</body>
+</html>
